@@ -10,6 +10,13 @@
 5. 提交 + 打 tag `vX.Y.Z` + push。
 6. 建 **GitHub Release**，上传两个附件：**zip** 和 **SHA256SUMS.txt**，正文用发布说明。
 
+## 更新源与回退（v4.6.3+）
+
+- **检测**：`api.github.com/.../releases/latest` → 失败时依次回退到 `gh-proxy.com` / `ghproxy.net` 代理的**同一 API**。（外国节点直连 GitHub API 常见 **403 限流**。）
+- **下载**：官方直链 + 5 个镜像**一起测速**，选**最快**源下载；失败按候选顺序重试。
+- **校验值**：优先用 release JSON 的 digest；否则取 `SHA256SUMS.txt`，raw 源失败也走镜像回退。
+- **实测（🇯🇵 日本节点，v4.6.3）**：官方 API **403** → 镜像 **200 / tag=v4.6.3**；下载官方 5.28、镜像 6.36 MB/s；SHA-256 一致 → 检测 / 下载 / 校验**均正常**。
+
 ## 更新器约定（重要）
 
 - 更新器从 `releases/latest` 取 **`.zip` 资产**，校验 SHA256：优先用 GitHub 返回的 digest，回退到 `SHA256SUMS.txt` 里**资产文件名对应**的那一行。
